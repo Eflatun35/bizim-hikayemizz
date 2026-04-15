@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Özel Giriş</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body { margin: 0; height: 100vh; display: flex; align-items: center; justify-content: center; background: #000; color: white; font-family: 'Segoe UI', sans-serif; overflow: hidden; }
+        .card { background: #111; padding: 30px; border-radius: 20px; box-shadow: 0 0 25px rgba(236, 72, 153, 0.4); text-align: center; width: 90%; max-width: 350px; border: 1px solid #333; z-index: 10; }
+        input { width: 80%; padding: 12px; border-radius: 10px; border: 1px solid #444; background: #222; color: white; text-align: center; font-size: 18px; margin-bottom: 15px; outline: none; }
+        .btn { background: #ec4899; color: white; border: none; padding: 12px 25px; border-radius: 10px; cursor: pointer; font-size: 16px; width: 100%; transition: 0.3s; }
+        .btn:hover { background: #d63384; }
+        .hidden { display: none !important; }
+        #video-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: black; display: flex; align-items: center; justify-content: center; z-index: 100; }
+        video { width: 100%; height: 100%; object-fit: cover; }
+        #error-msg { color: #ff4d4d; margin-top: 10px; font-size: 14px; }
+        .quiz-btn { background: #222; margin-top: 10px; border: 1px solid #444; }
+    </style>
+</head>
+<body>
+
+    <div id="login-card" class="card">
+        <h2 style="color: #ec4899;">Giriş Yap</h2>
+        <p>Bize özel tarihi şifre olarak gir:</p>
+        <input type="text" id="passwordInput" placeholder="GGAA YYYY">
+        <button class="btn" onclick="checkPassword()">Giriş Yap</button>
+        <p id="login-error" style="color: #ff4d4d; margin-top: 10px;"></p>
+    </div>
+
+    <div id="quiz-card" class="card hidden">
+        <h2 id="question" style="color: #ec4899;"></h2>
+        <div id="options" style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;"></div>
+    </div>
+
+    <div id="video-container" class="hidden">
+        <video id="myVideo" muted loop playsinline>
+            <source src="video.mp4" type="video/mp4">
+        </video>
+        <audio id="bgMusic" src="muzik.mp3"></audio>
+    </div>
+
+    <script>
+        // Şifreyi tanışma tarihiniz (20 Ocak 2026) olarak ayarladım.
+        const DOGRU_SIFRE = "20012026"; 
+
+        function checkPassword() {
+            const input = document.getElementById('passwordInput').value;
+            if(input === DOGRU_SIFRE) {
+                document.getElementById('login-card').classList.add('hidden');
+                document.getElementById('quiz-card').classList.remove('hidden');
+                loadQuestion();
+            } else {
+                document.getElementById('login-error').innerText = "Hatalı Tarih! ❤️";
+            }
+        }
+
+        const quizData = [
+            { q: "Beni seviyor musun?", options: ["Evet", "Hayır"], a: "Evet" },
+            { q: "İlk buluşmamızda en heyecanlı kimdi?", options: ["Ben", "Sen", "İkimiz de"], a: "İkimiz de" },
+            { q: "Sonsuza kadar benimle olmaya var mısın?", options: ["Evet!", "Sonsuza dek"], a: "any" }
+        ];
+
+        let currentStep = 0;
+
+        function loadQuestion() {
+            const data = quizData[currentStep];
+            document.getElementById('question').innerText = data.q;
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = "";
+            
+            data.options.forEach(opt => {
+                const button = document.createElement('button');
+                button.innerText = opt;
+                button.className = 'btn quiz-btn';
+                button.onclick = () => {
+                    if(opt === data.a || data.a === "any") {
+                        currentStep++;
+                        if(currentStep < quizData.length) loadQuestion();
+                        else startSurprise();
+                    } else {
+                        alert("Yanlış Cevap! ❤️");
+                    }
+                };
+                optionsDiv.appendChild(button);
+            });
+        }
+
+        function startSurprise() {
+            document.getElementById('quiz-card').classList.add('hidden');
+            document.getElementById('video-container').classList.remove('hidden');
+            const video = document.getElementById('myVideo');
+            const music = document.getElementById('bgMusic');
+            video.play();
+            music.play();
+            var end = Date.now() + (10 * 1000);
+            (function frame() {
+              confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#ec4899', '#ffffff'] });
+              confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#ec4899', '#ffffff'] });
+              if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+    </script>
+</body>
+</html>
